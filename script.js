@@ -206,14 +206,76 @@
         });
     }, observerOptions);
 
-    // Observe elements for fade-in animation
-    const animateElements = document.querySelectorAll('.feature-card, .testimonial-card, .social-card, .step');
-    animateElements.forEach(el => {
+    // Enhanced scroll animations for all sections
+    const animateElements = document.querySelectorAll('.feature-card, .testimonial-card, .social-card, .step, .feature-item, .course-info, .course-methodology');
+    animateElements.forEach((el, index) => {
         el.style.opacity = '0';
-        el.style.transform = 'translateY(20px)';
-        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
         observer.observe(el);
     });
+
+    // Animate section headers on scroll
+    const sectionHeaders = document.querySelectorAll('.section-header');
+    sectionHeaders.forEach(header => {
+        observer.observe(header);
+    });
+
+    // Parallax effect for hero section
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const hero = document.querySelector('.hero');
+        if (hero && scrolled < window.innerHeight) {
+            hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            hero.style.opacity = 1 - (scrolled / window.innerHeight) * 0.5;
+        }
+        lastScroll = scrolled;
+    });
+
+    // Add floating animation to logo
+    const logo = document.querySelector('.logo-img');
+    if (logo) {
+        logo.style.animation = 'float 6s ease-in-out infinite';
+    }
+
+    // Animate numbers counting up
+    const animateCounter = (element, target, duration = 2000) => {
+        const start = 0;
+        const increment = target / (duration / 16);
+        let current = start;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                element.textContent = target + (target === 16 ? '+' : target === 1000 ? '+' : '%+');
+                clearInterval(timer);
+            } else {
+                element.textContent = Math.floor(current) + (target === 16 ? '+' : target === 1000 ? '+' : '%+');
+            }
+        }, 16);
+    };
+
+    // Trigger counter animation when stats come into view
+    const statsObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const statNumbers = entry.target.querySelectorAll('.stat-number');
+                statNumbers.forEach(stat => {
+                    const text = stat.textContent;
+                    const number = parseInt(text.replace(/[^0-9]/g, ''));
+                    if (number && !stat.dataset.animated) {
+                        stat.dataset.animated = 'true';
+                        animateCounter(stat, number);
+                    }
+                });
+            }
+        });
+    }, { threshold: 0.5 });
+
+    const heroStats = document.querySelector('.hero-stats');
+    if (heroStats) {
+        statsObserver.observe(heroStats);
+    }
 
     // ============================================
     // Performance Optimization
